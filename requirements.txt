@@ -2,4 +2,4 @@ streamlit
 google-genai
 pydantic
 pandas
-openpyxlstreamlit
+openpyxl
