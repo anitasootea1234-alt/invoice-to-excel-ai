@@ -42,7 +42,7 @@ if uploaded_files and st.button("Extract Invoices"):
 
         try:
           response = client.models.generate_content(
-              model="gemini-2.5-flash",
+              model="gemini-3.5-flash",
               contents=[
                   file_part,
                   "Extract vendor_name, invoice_number, invoice_date, gstin, and total_amount from this invoice.",
