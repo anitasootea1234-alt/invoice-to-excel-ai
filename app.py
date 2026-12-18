@@ -9,23 +9,23 @@ from pydantic import BaseModel, Field
 
 
 class InvoiceData(BaseModel):
-    vendor_name: str = Field(description="Name of the vendor or shop")[span_1](start_span)[span_1](end_span)
-    invoice_number: str = Field(description="Invoice or bill number")[span_2](start_span)[span_2](end_span)
-    invoice_date: str = Field(description="Date on the invoice")[span_3](start_span)[span_3](end_span)
-    gstin: str = Field(description="Vendor GSTIN if present, else empty string")[span_4](start_span)[span_4](end_span)
-    total_amount: float = Field(description="Total invoice amount as a number")[span_5](start_span)[span_5](end_span)
+    vendor_name: str = Field(description="Name of the vendor or shop")
+    invoice_number: str = Field(description="Invoice or bill number")
+    invoice_date: str = Field(description="Date on the invoice")
+    gstin: str = Field(description="Vendor GSTIN if present, else empty string")
+    total_amount: float = Field(description="Total invoice amount as a number")
 
 
-st.set_page_config(page_title="Bill to Excel AI", layout="wide")[span_6](start_span)[span_6](end_span)
-st.title("Invoice to Excel AI Extractor")[span_7](start_span)[span_7](end_span)
+st.set_page_config(page_title="Bill to Excel AI", layout="wide")
+st.title("Invoice to Excel AI Extractor")
 
 uploaded_files = st.file_uploader(
     "Upload invoice images or PDFs",
     type=["png", "jpg", "jpeg", "pdf"],
     accept_multiple_files=True,
-)[span_8](start_span)[span_8](end_span)
+)
 
-if uploaded_files and st.button("Extract Invoices"):[span_9](start_span)[span_9](end_span)
+if uploaded_files and st.button("Extract Invoices"):
     api_key = st.secrets.get("OPENROUTER_API_KEY", "")
     if not api_key:
         st.error("Missing OPENROUTER_API_KEY in Streamlit secrets.")
@@ -80,29 +80,29 @@ if uploaded_files and st.button("Extract Invoices"):[span_9](start_span)[span_9]
                     st.error(f"Failed to read {uploaded_file.name}: {e}")
 
         if not rows:
-            st.warning("No invoice data could be extracted.")[span_10](start_span)[span_10](end_span)
-            st.stop()[span_11](start_span)[span_11](end_span)
+            st.warning("No invoice data could be extracted.")
+            st.stop()
 
-        st.success(f"Extracted {len(rows)} invoice(s).")[span_12](start_span)[span_12](end_span)
-        df = pd.DataFrame(rows)[span_13](start_span)[span_13](end_span)
+        st.success(f"Extracted {len(rows)} invoice(s).")
+        df = pd.DataFrame(rows)
 
-        total_sum = pd.to_numeric(df["total_amount"], errors="coerce").fillna(0).sum()[span_14](start_span)[span_14](end_span)
-        st.metric(label="Total Invoice Amount", value=f"₹{total_sum:,.2f}")[span_15](start_span)[span_15](end_span)
+        total_sum = pd.to_numeric(df["total_amount"], errors="coerce").fillna(0).sum()
+        st.metric(label="Total Invoice Amount", value=f"₹{total_sum:,.2f}")
 
-        vendor_query = st.text_input("Filter by vendor name", "")[span_16](start_span)[span_16](end_span)
+        vendor_query = st.text_input("Filter by vendor name", "")
         if vendor_query.strip():
-            df = df[df["vendor_name"].fillna("").str.contains(vendor_query.strip(), case=False, na=False)][span_17](start_span)[span_17](end_span)
+            df = df[df["vendor_name"].fillna("").str.contains(vendor_query.strip(), case=False, na=False)]
 
-        st.dataframe(df, use_container_width=True)[span_18](start_span)[span_18](end_span)
+        st.dataframe(df, use_container_width=True)
 
-        excel_buffer = io.BytesIO()[span_19](start_span)[span_19](end_span)
+        excel_buffer = io.BytesIO()
         with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
-            df.to_excel(writer, index=False, sheet_name="Invoices")[span_20](start_span)[span_20](end_span)
+            df.to_excel(writer, index=False, sheet_name="Invoices")
 
         st.download_button(
             label="Download Invoices Excel",
             data=excel_buffer.getvalue(),
             file_name="invoices.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        )[span_21](start_span)[span_21](end_span)
-                                          
+                                        )
+        
